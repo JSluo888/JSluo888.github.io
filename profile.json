@@ -191,14 +191,14 @@
       "roleName": "PhD Candidate, Biomedical Informatics",
       "name": "PhD in Biomedical Informatics, Harvard Medical School",
       "startDate": "2025",
-      "description": "Doctoral study in Biomedical Informatics at Harvard Medical School, with laboratory rotations advised by Omar Abudayyeh and Jonathan Gootenberg, Kun-Hsing Yu, and Faisal Mahmood. Advanced to PhD candidacy in November 2026 after passing the qualifying examination.",
+      "description": "PhD candidate in Biomedical Informatics on the Bioinformatics and Integrative Genomics (BIG) track at Harvard Medical School. Conducts research in Faisal Mahmood’s lab after rotations with Omar Abudayyeh and Jonathan Gootenberg, Kun-Hsing Yu, and Faisal Mahmood. Advanced to PhD candidacy in November 2026 after passing the qualifying examination.",
       "affiliation": { "@id": "https://tianhaoluo.com/#org-hms" }
     },
     {
       "@id": "https://tianhaoluo.com/#role-undergrad-penn",
       "@type": "OrganizationRole",
       "roleName": "Undergraduate Student",
-      "name": "Triple degree, University of Pennsylvania",
+      "name": "Undergraduate studies at the University of Pennsylvania",
       "startDate": "2021",
       "endDate": "2025",
       "description": "Graduated summa cum laude with a B.S. in Statistics from The Wharton School and a B.A. in Mathematics and Computational Biology, with minors in Computer Science and Data Science. Member of Beta Gamma Sigma.",
@@ -534,39 +534,6 @@
     },
 
     {
-      "@id": "https://tianhaoluo.com/#teaching",
-      "@type": "ItemList",
-      "name": "Teaching experience of Tianhao Luo",
-      "numberOfItems": 2,
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "item": {
-            "@id": "https://tianhaoluo.com/#teaching-statistical-inference",
-            "@type": "Role",
-            "name": "Statistical Inference",
-            "roleName": "Teaching Assistant",
-            "startDate": "2024-01",
-            "endDate": "2025-05"
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "item": {
-            "@id": "https://tianhaoluo.com/#teaching-bayesian-statistics",
-            "@type": "Role",
-            "name": "Bayesian Statistics",
-            "roleName": "Head Teaching Assistant",
-            "startDate": "2024-01",
-            "endDate": "2024-05"
-          }
-        }
-      ]
-    },
-
-    {
       "@id": "https://tianhaoluo.com/#periodical-nature-cell-biology",
       "@type": "Periodical",
       "name": "Nature Cell Biology",
@@ -600,14 +567,29 @@
     {
       "@id": "https://tianhaoluo.com/#pub-s2omics",
       "@type": "ScholarlyArticle",
-      "name": "Designing Smart Spatial Omics Experiments with S2Omics",
-      "headline": "Designing Smart Spatial Omics Experiments with S2Omics",
-      "creativeWorkStatus": "Accepted for publication",
-      "description": "Accepted at Nature Cell Biology (2025). Author list transcribed from the corresponding preprint, doi:10.1101/2025.09.21.677634.",
+      "name": "Smart spatial omics (S2-omics) optimizes region of interest selection to capture molecular heterogeneity in diverse tissues",
+      "headline": "Smart spatial omics (S2-omics) optimizes region of interest selection to capture molecular heterogeneity in diverse tissues",
+      "creativeWorkStatus": "Published",
+      "datePublished": "2025-11-26",
       "inLanguage": "en",
-      "isPartOf": { "@id": "https://tianhaoluo.com/#periodical-nature-cell-biology" },
+      "url": "https://www.nature.com/articles/s41556-025-01811-w",
+      "sameAs": "https://doi.org/10.1038/s41556-025-01811-w",
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "DOI",
+        "value": "10.1038/s41556-025-01811-w"
+      },
+      "pagination": "2225–2238",
+      "isPartOf": {
+        "@type": "PublicationIssue",
+        "issueNumber": "12",
+        "isPartOf": {
+          "@type": "PublicationVolume",
+          "volumeNumber": "27",
+          "isPartOf": { "@id": "https://tianhaoluo.com/#periodical-nature-cell-biology" }
+        }
+      },
       "about": ["Spatial Omics", "Experimental Design", "Computational Biology"],
-      "sameAs": "https://doi.org/10.1101/2025.09.21.677634",
       "author": [
         { "@type": "Person", "name": "Musu Yuan" },
         { "@type": "Person", "name": "Kaitian Jin" },
@@ -615,7 +597,7 @@
         { "@type": "Person", "name": "Amelia Schroeder" },
         { "@type": "Person", "name": "Chunyu Luo" },
         { "@type": "Person", "name": "Sicong Yao" },
-        { "@type": "Person", "name": "Bernhard Domoulin" },
+        { "@type": "Person", "name": "Bernhard Dumoulin" },
         { "@type": "Person", "name": "Jonathan Levinsohn" },
         { "@id": "https://tianhaoluo.com/#person" },
         { "@type": "Person", "name": "Jean R. Clemenceau" },

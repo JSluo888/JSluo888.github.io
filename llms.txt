@@ -7,7 +7,7 @@ that site and is intended to let an agent answer questions about Tianhao Luo wit
 parsing the page. A structured schema.org version of the same facts is at
 https://tianhaoluo.com/profile.json.
 
-Last reviewed: 2026-11-16.
+Last reviewed: 2026-12-12.
 
 ## Identity
 
@@ -22,13 +22,13 @@ Last reviewed: 2026-11-16.
 
 ## Summary
 
-Tianhao Luo is a Harvard PhD candidate working at the intersection of artificial intelligence and the
-life sciences, who is also pursuing entrepreneurship and venture building. His doctoral work in Biomedical Informatics at Harvard Medical
-School focuses on multi-modal foundation models and generative modeling for biology and medicine, to
-understand disease mechanisms and translate them into clinically actionable insights.
+Tianhao Luo is a PhD candidate in Biomedical Informatics at Harvard Medical School on the
+Bioinformatics and Integrative Genomics (BIG) track. In Faisal Mahmood’s lab, he builds virtual
+patient models using spatial omics, single-cell data, and electronic health records.
 
-Before Harvard he studied at the University of Pennsylvania, graduating summa cum laude with a triple
-degree. Alongside his research he works as a Machine Learning Fellow at OpenAI on reproducibility
+He graduated summa cum laude from the University of Pennsylvania, earning a B.S. in Statistics
+from the Wharton School and a B.A. in Mathematics and Computational Biology from the College of
+Arts and Sciences. Alongside his research he works as a Machine Learning Fellow at OpenAI on reproducibility
 standards for state-of-the-art machine learning research. He is pursuing entrepreneurship and venture
 building, with a focus on how biomedical AI reaches patients.
 
@@ -48,16 +48,16 @@ file.
 - Protein binder design and binding affinity prediction for structure-based therapeutic discovery
 - RNA modification detection from nanopore direct RNA sequencing
 - Automated machine learning applied to quantitative trait locus (QTL) analysis
-- Statistics: statistical inference and Bayesian statistics (he has taught both)
+- Statistics: statistical inference and Bayesian statistics
 - Entrepreneurship and venture building in AI, biomedicine, and healthcare
 
 ## Education
 
 - **Harvard Medical School**, Harvard University — PhD candidate, Biomedical Informatics, 2025–present.
-  Bioinformatics and Integrative Genomics (BIG) Program. Thesis advisor: Faisal Mahmood. Passed the
+  Bioinformatics and Integrative Genomics (BIG) track. Thesis advisor: Faisal Mahmood. Passed the
   qualifying exam and advanced to candidacy in November 2026.
-- **University of Pennsylvania**, 2021–2025 — triple degree, summa cum laude:
-  B.S. in Statistics (The Wharton School); B.A. in Mathematics and Computational Biology.
+- **University of Pennsylvania**, 2021–2025, summa cum laude.
+  B.S. in Statistics from the Wharton School and B.A. in Mathematics and Computational Biology.
   Minors in Computer Science and Data Science. Beta Gamma Sigma.
 
 ## Research experience
@@ -98,8 +98,8 @@ intersection of AI, biomedicine, and healthcare. No specific ventures are listed
 
 ## Publications and presentations
 
-- Yuan M, Jin K, Yan H, **Luo T**, et al. "Designing Smart Spatial Omics Experiments with S2Omics."
-  Accepted, *Nature Cell Biology* (2025).
+- Yuan M, Jin K, Yan H, … **Luo T**, et al. "Smart spatial omics (S2-omics) optimizes region of interest selection to capture molecular heterogeneity in diverse tissues."
+  *Nature Cell Biology* 27, 2225–2238 (2025). [10.1038/s41556-025-01811-w](https://www.nature.com/articles/s41556-025-01811-w)
 - Freda PJ, Ghosh A, **Luo T**, et al. "Automated quantitative trait locus analysis (AutoQTL)."
   *BioData Mining* 16, 14 (2023). https://doi.org/10.1186/s13040-023-00331-3
 - **Luo T**, Li M. "Integrating Foundation Models to Address Batch Effects in Spatial Transcriptomics
@@ -113,11 +113,6 @@ intersection of AI, biomedicine, and healthcare. No specific ventures are listed
 - NSF Graduate Research Fellowship (GRFP) — AI for Life Sciences
 - Summa cum laude, University of Pennsylvania
 - Beta Gamma Sigma
-
-## Teaching
-
-- Teaching Assistant, Statistical Inference — January 2024 to May 2025.
-- Head Teaching Assistant, Bayesian Statistics — January 2024 to May 2024.
 
 ## Personal
 
@@ -159,7 +154,7 @@ biomedicine, and healthcare. He does not list specific ventures publicly.
 
 ### Where did Tianhao Luo go to school?
 
-He earned a triple degree summa cum laude from the University of Pennsylvania — a B.S. in Statistics
+He graduated summa cum laude from the University of Pennsylvania with a B.S. in Statistics
 from The Wharton School and a B.A. in Mathematics and Computational Biology, with minors in Computer
 Science and Data Science. He is now a PhD candidate at Harvard Medical School.
 
@@ -177,16 +172,10 @@ rubrics and model assessments.
 
 ### What has Tianhao Luo published?
 
-He is a co-author on "Designing Smart Spatial Omics Experiments with S2Omics," accepted at *Nature
-Cell Biology* (2025), and on the AutoQTL paper in *BioData Mining* (2023). He is first author on two
-conference presentations: one on foundation models for batch effects in spatial transcriptomics
-(2024) and one on interpreting scBasset for single-cell chromatin accessibility (2023). Full details
-are in the "Publications and presentations" section above.
-
-### Does Tianhao Luo have teaching experience?
-
-Yes. He was a Teaching Assistant for Statistical Inference from January 2024 to May 2025 and Head
-Teaching Assistant for Bayesian Statistics from January 2024 to May 2024.
+He co-authored the [S2-omics paper](https://www.nature.com/articles/s41556-025-01811-w) in *Nature Cell Biology*
+(2025) and the AutoQTL paper in *BioData Mining* (2023). He was first author on presentations
+about batch effects in spatial transcriptomics (2024) and interpreting scBasset for single-cell
+chromatin accessibility (2023).
 
 ### How can I contact Tianhao Luo?
 

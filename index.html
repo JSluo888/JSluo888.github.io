@@ -247,14 +247,14 @@
       "roleName": "PhD Candidate, Biomedical Informatics",
       "name": "PhD in Biomedical Informatics, Harvard Medical School",
       "startDate": "2025",
-      "description": "Doctoral study in Biomedical Informatics at Harvard Medical School, with laboratory rotations advised by Omar Abudayyeh and Jonathan Gootenberg, Kun-Hsing Yu, and Faisal Mahmood. Advanced to PhD candidacy in November 2026 after passing the qualifying examination.",
+      "description": "PhD candidate in Biomedical Informatics on the Bioinformatics and Integrative Genomics (BIG) track at Harvard Medical School. Conducts research in Faisal Mahmood’s lab after rotations with Omar Abudayyeh and Jonathan Gootenberg, Kun-Hsing Yu, and Faisal Mahmood. Advanced to PhD candidacy in November 2026 after passing the qualifying examination.",
       "affiliation": { "@id": "https://tianhaoluo.com/#org-hms" }
     },
     {
       "@id": "https://tianhaoluo.com/#role-undergrad-penn",
       "@type": "OrganizationRole",
       "roleName": "Undergraduate Student",
-      "name": "Triple degree, University of Pennsylvania",
+      "name": "Undergraduate studies at the University of Pennsylvania",
       "startDate": "2021",
       "endDate": "2025",
       "description": "Graduated summa cum laude with a B.S. in Statistics from The Wharton School and a B.A. in Mathematics and Computational Biology, with minors in Computer Science and Data Science. Member of Beta Gamma Sigma.",
@@ -590,39 +590,6 @@
     },
 
     {
-      "@id": "https://tianhaoluo.com/#teaching",
-      "@type": "ItemList",
-      "name": "Teaching experience of Tianhao Luo",
-      "numberOfItems": 2,
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "item": {
-            "@id": "https://tianhaoluo.com/#teaching-statistical-inference",
-            "@type": "Role",
-            "name": "Statistical Inference",
-            "roleName": "Teaching Assistant",
-            "startDate": "2024-01",
-            "endDate": "2025-05"
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "item": {
-            "@id": "https://tianhaoluo.com/#teaching-bayesian-statistics",
-            "@type": "Role",
-            "name": "Bayesian Statistics",
-            "roleName": "Head Teaching Assistant",
-            "startDate": "2024-01",
-            "endDate": "2024-05"
-          }
-        }
-      ]
-    },
-
-    {
       "@id": "https://tianhaoluo.com/#periodical-nature-cell-biology",
       "@type": "Periodical",
       "name": "Nature Cell Biology",
@@ -656,14 +623,29 @@
     {
       "@id": "https://tianhaoluo.com/#pub-s2omics",
       "@type": "ScholarlyArticle",
-      "name": "Designing Smart Spatial Omics Experiments with S2Omics",
-      "headline": "Designing Smart Spatial Omics Experiments with S2Omics",
-      "creativeWorkStatus": "Accepted for publication",
-      "description": "Accepted at Nature Cell Biology (2025). Author list transcribed from the corresponding preprint, doi:10.1101/2025.09.21.677634.",
+      "name": "Smart spatial omics (S2-omics) optimizes region of interest selection to capture molecular heterogeneity in diverse tissues",
+      "headline": "Smart spatial omics (S2-omics) optimizes region of interest selection to capture molecular heterogeneity in diverse tissues",
+      "creativeWorkStatus": "Published",
+      "datePublished": "2025-11-26",
       "inLanguage": "en",
-      "isPartOf": { "@id": "https://tianhaoluo.com/#periodical-nature-cell-biology" },
+      "url": "https://www.nature.com/articles/s41556-025-01811-w",
+      "sameAs": "https://doi.org/10.1038/s41556-025-01811-w",
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "DOI",
+        "value": "10.1038/s41556-025-01811-w"
+      },
+      "pagination": "2225–2238",
+      "isPartOf": {
+        "@type": "PublicationIssue",
+        "issueNumber": "12",
+        "isPartOf": {
+          "@type": "PublicationVolume",
+          "volumeNumber": "27",
+          "isPartOf": { "@id": "https://tianhaoluo.com/#periodical-nature-cell-biology" }
+        }
+      },
       "about": ["Spatial Omics", "Experimental Design", "Computational Biology"],
-      "sameAs": "https://doi.org/10.1101/2025.09.21.677634",
       "author": [
         { "@type": "Person", "name": "Musu Yuan" },
         { "@type": "Person", "name": "Kaitian Jin" },
@@ -671,7 +653,7 @@
         { "@type": "Person", "name": "Amelia Schroeder" },
         { "@type": "Person", "name": "Chunyu Luo" },
         { "@type": "Person", "name": "Sicong Yao" },
-        { "@type": "Person", "name": "Bernhard Domoulin" },
+        { "@type": "Person", "name": "Bernhard Dumoulin" },
         { "@type": "Person", "name": "Jonathan Levinsohn" },
         { "@id": "https://tianhaoluo.com/#person" },
         { "@type": "Person", "name": "Jean R. Clemenceau" },
@@ -866,9 +848,9 @@
             </figure>
             <div>
                 <h2 id="about-heading">About me</h2>
-                <p>I study Biomedical Informatics in <a href="#research?o=vp">Faisal Mahmood’s lab</a> at Harvard. My work on virtual patients explores how a multiscale world model can learn from spatial omics, single-cell data, and electronic health records.</p>
-                <p>Before Harvard, I studied statistics, mathematics, and computational biology at Penn. I’m also interested in building companies that bring biomedical AI into the clinic.</p>
-                <p>I’m also an avid runner and have played the violin for 13 years.</p>
+                <p>I am a PhD candidate in Biomedical Informatics (<a href="https://dbmi.hms.harvard.edu/education/phd-program/big-phd-track">BIG track</a>) at Harvard Medical School. In Faisal Mahmood’s lab, I build <a href="#research?o=vp">virtual patient models</a> that combine spatial omics, single-cell data, and electronic health records.</p>
+                <p>At the University of Pennsylvania, I earned a B.S. in Statistics from the Wharton School and a B.A. in Mathematics and Computational Biology from the College of Arts and Sciences.</p>
+                <p>I’m interested in building companies that bring biomedical AI into the clinic. Outside the lab, I’m an avid runner and have played the violin for 13 years.</p>
                 <span class="location"><svg aria-hidden="true"><use href="#pin"/></svg>Boston, MA</span>
             </div>
         </section>
@@ -1077,13 +1059,13 @@
         <h2 id="pub-heading">Selected publications <em>&amp; presentations</em></h2>
         <ol class="papers">
             <li id="pub-s2omics">
-                <time datetime="2025">2025</time>
+                <time datetime="2025-11-26">2025</time>
                 <div>
-                    <h3><a href="https://doi.org/10.1101/2025.09.21.677634">Designing Smart Spatial Omics Experiments with S2Omics</a></h3>
-                    <p>Yuan, M., Jin, K., Yan, H., <strong>Luo, T.</strong>, et al.</p>
-                    <p class="venue">Accepted at <em>Nature Cell Biology</em></p>
+                    <h3><a href="https://www.nature.com/articles/s41556-025-01811-w">Smart spatial omics (S2-omics) optimizes region of interest selection to capture molecular heterogeneity in diverse tissues</a></h3>
+                    <p>Yuan, M., Jin, K., Yan, H., … <strong>Luo, T.</strong>, et al.</p>
+                    <p class="venue"><em>Nature Cell Biology</em> 27, 2225–2238</p>
                 </div>
-                <a class="source" href="https://doi.org/10.1101/2025.09.21.677634"><svg aria-hidden="true"><use href="#paper"/></svg>Preprint</a>
+                <a class="source" href="https://www.nature.com/articles/s41556-025-01811-w"><svg aria-hidden="true"><use href="#paper"/></svg>Article</a>
             </li>
             <li id="pub-batch-effects">
                 <time datetime="2024">2024</time>
@@ -1121,16 +1103,9 @@
     </section>
 
     <section class="wrap block" id="experience" aria-labelledby="experience-heading">
-        <div class="heading-row">
-            <h2 id="experience-heading">Experience</h2>
-            <div class="experience-tabs" role="tablist" aria-label="Experience" hidden>
-                <button type="button" id="tab-education" role="tab" aria-controls="education">Education</button>
-                <button type="button" id="tab-professional" role="tab" aria-controls="professional">Industry</button>
-                <button type="button" id="tab-teaching" role="tab" aria-controls="teaching">Teaching</button>
-            </div>
-        </div>
-        <section class="resume" id="education">
-            <h3>Education</h3>
+        <h2 id="experience-heading">Experience</h2>
+        <section class="resume" id="education" aria-labelledby="education-heading">
+            <h3 id="education-heading">Education</h3>
             <div class="roles">
                 <article>
                     <div class="institution">
@@ -1138,7 +1113,7 @@
                         <span>2025 – present</span>
                     </div>
                     <h4>PhD candidate in Biomedical Informatics</h4>
-                    <p>Bioinformatics &amp; Integrative Genomics (BIG) Program</p>
+                    <p>Bioinformatics and Integrative Genomics (BIG) track</p>
                     <p>Advised by Faisal Mahmood. I advanced to candidacy in November 2026.</p>
                 </article>
                 <article>
@@ -1153,8 +1128,8 @@
                 </article>
             </div>
         </section>
-        <section class="resume" id="professional">
-            <h3>Industry</h3>
+        <section class="resume" id="professional" aria-labelledby="industry-heading">
+            <h3 id="industry-heading">Industry</h3>
             <div class="roles">
                 <article>
                     <div class="institution">
@@ -1181,29 +1156,6 @@
                     <h4>Summer VC Fellow, Life Science</h4>
                     <p>I evaluated AI drug discovery startups and organized discussions with biotech experts in Boston and Cambridge.</p>
                     <p class="place">Boston, MA</p>
-                </article>
-            </div>
-        </section>
-        <section class="resume" id="teaching">
-            <h3>Teaching</h3>
-            <div class="roles">
-                <article>
-                    <div class="institution">
-                        <img src="wharton.png" alt="The Wharton School, University of Pennsylvania" width="447" height="113">
-                        <span>Jan 2024 – May 2025</span>
-                    </div>
-                    <h4>Statistical Inference</h4>
-                    <p>Teaching Assistant</p>
-                    <p class="place">Department of Statistics</p>
-                </article>
-                <article>
-                    <div class="institution">
-                        <img src="wharton.png" alt="The Wharton School, University of Pennsylvania" width="447" height="113">
-                        <span>Jan 2024 – May 2024</span>
-                    </div>
-                    <h4>Bayesian Statistics</h4>
-                    <p>Head Teaching Assistant</p>
-                    <p class="place">Department of Statistics</p>
                 </article>
             </div>
         </section>

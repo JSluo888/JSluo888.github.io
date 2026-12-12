@@ -176,57 +176,6 @@
     }, {once:true});
 })();
 
-(function experience() {
-    const section = document.getElementById('experience');
-    const list = section.querySelector('.experience-tabs');
-    const tabs = [...list.querySelectorAll('button')];
-    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-
-    function show(index, save) {
-        list.style.setProperty('--index', index);
-        tabs.forEach((tab, i) => {
-            tab.setAttribute('aria-selected', String(i === index));
-            tab.tabIndex = i === index ? 0 : -1;
-            panels[i].hidden = i !== index;
-        });
-        if (save) {
-            try {
-                history.replaceState(null, '', '#' + panels[index].id);
-            } catch (error) {
-                if (error.name !== 'SecurityError') throw error;
-            }
-        }
-    }
-    tabs.forEach((tab, i) => {
-        const panel = panels[i];
-        panel.setAttribute('role', 'tabpanel');
-        panel.setAttribute('aria-labelledby', tab.id);
-        panel.tabIndex = 0;
-        tab.addEventListener('click', () => show(i, true));
-        tab.addEventListener('keydown', event => {
-            const count = tabs.length;
-            const next = {Home: 0, End: count - 1, ArrowLeft: (i + count - 1) % count,
-                ArrowRight: (i + 1) % count}[event.key];
-            if (next === undefined) return;
-            event.preventDefault();
-            tabs[next].focus();
-            show(next, true);
-        });
-    });
-
-    function restore() {
-        const index = panels.findIndex(p => '#' + p.id === location.hash);
-        if (index < 0) return;
-        show(index, false);
-        // An anchor in the introduction may reference a hidden panel.
-        section.scrollIntoView({block: 'start'});
-    }
-    list.hidden = false;
-    show(0, false);
-    restore();
-    window.addEventListener('hashchange', restore);
-})();
-
 // Keep the system pointer. The trailing ring and card lighting are for mice only.
 (function pointerEffects() {
     const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -273,10 +222,13 @@
             const frames = target.matches('.portrait')
                 ? [{clipPath:'inset(0 0 95% 0 round 14px)'}, {clipPath:'inset(0 round 14px)'}]
                 : [{opacity:.25, transform:'translateY(20px)'}, {opacity:1, transform:'none'}];
-            target.animate(frames, {duration:660, easing:'cubic-bezier(.2,.72,.23,1)'});
+            // Stagger adjacent cards, but let stacked mobile entries appear as they scroll into view.
+            const delay = target.matches('.roles article') && target.offsetTop === target.parentElement.firstElementChild.offsetTop
+                ? [...target.parentElement.children].indexOf(target) * 65 : 0;
+            target.animate(frames, {delay, duration:660, fill:'backwards', easing:'cubic-bezier(.2,.72,.23,1)'});
             if (target.id === 'news') target.classList.add('entered');
         }
     });
-    document.querySelectorAll('.portrait, #about > div, #news, #research-heading, .tl-bar, .tl-item, #pub-heading, .papers > li, #experience, .connect')
+    document.querySelectorAll('.portrait, #about > div, #news, #research-heading, .tl-bar, .tl-item, #pub-heading, .papers > li, #experience-heading, .resume h3, .roles article, .connect')
         .forEach(el => observer.observe(el));
 })();
