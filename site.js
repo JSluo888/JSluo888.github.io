@@ -22,12 +22,19 @@
     }
     mobile.addEventListener('change', close);
 
+    const masthead = nav.closest('.masthead');
+    const timeline = document.querySelector('.tl-list');
+    const readFraction = n => Math.min(1, Math.max(0, n));
     let scheduled = false;
     function update() {
         scheduled = false;
-        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const height = document.documentElement.scrollHeight - innerHeight;
+        const atEnd = scrollY >= height - 2;
+        const track = timeline.getBoundingClientRect();
         const positions = sections.map(s => s.getBoundingClientRect().top);
         const line = nav.offsetHeight + window.innerHeight * .22;
+        masthead.style.setProperty('--progress', readFraction(scrollY / Math.max(1, height)));
+        timeline.style.setProperty('--progress', readFraction((innerHeight * .58 - track.top) / Math.max(1, track.height)));
         let active = -1;
         for (let i = 0; i < sections.length; i++) {
             // About and news share a row on wide screens.
@@ -49,7 +56,8 @@
     }
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('hashchange', schedule);
-    new ResizeObserver(schedule).observe(document.body);
+    window.addEventListener('resize', schedule);
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
     schedule();
 })();
 
@@ -168,6 +176,90 @@
     }, {once:true});
 })();
 
+(function experience() {
+    const section = document.getElementById('experience');
+    const list = section.querySelector('.experience-tabs');
+    const tabs = [...list.querySelectorAll('button')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+
+    function show(index, save) {
+        list.style.setProperty('--index', index);
+        tabs.forEach((tab, i) => {
+            tab.setAttribute('aria-selected', String(i === index));
+            tab.tabIndex = i === index ? 0 : -1;
+            panels[i].hidden = i !== index;
+        });
+        if (save) {
+            try {
+                history.replaceState(null, '', '#' + panels[index].id);
+            } catch (error) {
+                if (error.name !== 'SecurityError') throw error;
+            }
+        }
+    }
+    tabs.forEach((tab, i) => {
+        const panel = panels[i];
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+        tab.addEventListener('click', () => show(i, true));
+        tab.addEventListener('keydown', event => {
+            const count = tabs.length;
+            const next = {Home: 0, End: count - 1, ArrowLeft: (i + count - 1) % count,
+                ArrowRight: (i + 1) % count}[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            tabs[next].focus();
+            show(next, true);
+        });
+    });
+
+    function restore() {
+        const index = panels.findIndex(p => '#' + p.id === location.hash);
+        if (index < 0) return;
+        show(index, false);
+        // An anchor in the introduction may reference a hidden panel.
+        section.scrollIntoView({block: 'start'});
+    }
+    list.hidden = false;
+    show(0, false);
+    restore();
+    window.addEventListener('hashchange', restore);
+})();
+
+// Keep the system pointer. The trailing ring and card lighting are for mice only.
+(function pointerEffects() {
+    const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const ring = document.createElement('div');
+    ring.className = 'pointer-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring);
+    function hide() { ring.classList.remove('visible'); }
+    document.addEventListener('pointermove', event => {
+        if (!enabled.matches || event.pointerType !== 'mouse') return hide();
+        const {clientX: x, clientY: y, target} = event;
+        ring.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+        ring.classList.toggle('over', !!target.closest('a,button,summary,.plot'));
+        ring.classList.add('visible');
+    }, {passive:true});
+    document.addEventListener('pointerleave', hide);
+    window.addEventListener('blur', hide);
+    enabled.addEventListener('change', hide);
+
+    document.querySelectorAll('.roles article').forEach(card => {
+        card.addEventListener('pointermove', e => {
+            if (!enabled.matches || e.pointerType !== 'mouse') return;
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
+            card.style.setProperty('--light-x', x * 100 + '%');
+            card.style.setProperty('--light-y', y * 100 + '%');
+            card.style.setProperty('--tilt-x', (0.5 - y) * 3 + 'deg');
+            card.style.setProperty('--tilt-y', (x - 0.5) * 3 + 'deg');
+        }, {passive:true});
+    });
+})();
+
 // Let each section settle into place once. Skip deep links and keyboard focus.
 (function reveal() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -178,10 +270,13 @@
             observer.unobserve(target);
             if (reduced.matches || target.matches(':focus-within, :target') ||
                 target.getBoundingClientRect().top < innerHeight * .5) continue;
-            target.animate([{opacity:.35, transform:'translateY(16px)'}, {opacity:1, transform:'none'}],
-                {duration:530, easing:'cubic-bezier(.2,.72,.23,1)'});
+            const frames = target.matches('.portrait')
+                ? [{clipPath:'inset(0 0 95% 0 round 14px)'}, {clipPath:'inset(0 round 14px)'}]
+                : [{opacity:.25, transform:'translateY(20px)'}, {opacity:1, transform:'none'}];
+            target.animate(frames, {duration:660, easing:'cubic-bezier(.2,.72,.23,1)'});
+            if (target.id === 'news') target.classList.add('entered');
         }
     });
-    document.querySelectorAll('#about, #news, #research > .wrap, #publications, .resume, .connect')
+    document.querySelectorAll('.portrait, #about > div, #news, #research-heading, .tl-bar, .tl-item, #pub-heading, .papers > li, #experience, .connect')
         .forEach(el => observer.observe(el));
 })();

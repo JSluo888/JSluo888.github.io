@@ -19,7 +19,6 @@
     <!-- Machine-readable representations of this page, for AI agents and crawlers. -->
     <link rel="alternate" type="application/ld+json" href="https://tianhaoluo.com/profile.json" title="Tianhao Luo — structured profile (schema.org JSON-LD)">
     <link rel="alternate" type="text/plain" href="https://tianhaoluo.com/llms.txt" title="Tianhao Luo — llms.txt profile for AI agents">
-    <link rel="alternate" type="application/pdf" href="https://tianhaoluo.com/CV%20Research.pdf" title="Tianhao Luo — Research CV (PDF)">
 
     <meta name="geo.region" content="US-MA">
     <meta name="geo.placename" content="Boston, Massachusetts">
@@ -90,16 +89,6 @@
       "url": "https://tianhaoluo.com/grad.JPG",
       "contentUrl": "https://tianhaoluo.com/grad.JPG",
       "caption": "Tianhao Luo in a suit and University of Pennsylvania graduation stole, standing on Broad Street with Philadelphia City Hall behind him."
-    },
-    {
-      "@id": "https://tianhaoluo.com/#cv",
-      "@type": ["DigitalDocument", "CreativeWork"],
-      "name": "Tianhao Luo — Research CV",
-      "url": "https://tianhaoluo.com/CV%20Research.pdf",
-      "encodingFormat": "application/pdf",
-      "inLanguage": "en",
-      "author": { "@id": "https://tianhaoluo.com/#person" },
-      "about": { "@id": "https://tianhaoluo.com/#person" }
     },
     {
       "@id": "https://tianhaoluo.com/#llmstxt",
@@ -211,7 +200,6 @@
       ],
       "subjectOf": [
         { "@id": "https://tianhaoluo.com/#webpage" },
-        { "@id": "https://tianhaoluo.com/#cv" },
         { "@id": "https://tianhaoluo.com/#llmstxt" }
       ],
       "sameAs": [
@@ -820,7 +808,11 @@
                 <p class="eyebrow">Biomedical AI researcher</p>
                 <h1 id="name">Tianhao <em>Luo</em></h1>
                 <p class="role">PhD candidate at <a href="#education">Harvard Medical School</a><br>NSF Graduate Research Fellow</p>
-                <p class="summary">I build multiscale AI models to study how changes in molecules, cells, and tissues shape the course of disease.</p>
+                <p class="summary">
+                    <span class="typed-line" aria-hidden="true">I build <span id="cycle">multiscale world models</span></span>
+                    <span class="sr-only">I build multiscale world models </span>
+                    <span id="explain">to understand how disease develops and how those insights can guide patient care.</span>
+                </p>
                 <div class="actions">
                     <a class="primary" href="#research">View research</a>
                     <div class="social">
@@ -1131,72 +1123,87 @@
     <section class="wrap block" id="experience" aria-labelledby="experience-heading">
         <div class="heading-row">
             <h2 id="experience-heading">Experience</h2>
-            <a class="source" href="CV%20Research.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#paper"/></svg>CV (2024)</a>
+            <div class="experience-tabs" role="tablist" aria-label="Experience" hidden>
+                <button type="button" id="tab-education" role="tab" aria-controls="education">Education</button>
+                <button type="button" id="tab-professional" role="tab" aria-controls="professional">Industry</button>
+                <button type="button" id="tab-teaching" role="tab" aria-controls="teaching">Teaching</button>
+            </div>
         </div>
         <section class="resume" id="education">
             <h3>Education</h3>
-            <div>
+            <div class="roles">
                 <article>
-                    <div>
-                        <h4>Harvard Medical School</h4>
-                        <p>PhD candidate in Biomedical Informatics</p>
-                        <p>Bioinformatics &amp; Integrative Genomics (BIG) Program</p>
-                        <p>Advised by Faisal Mahmood. Advanced to candidacy in November 2026.</p>
+                    <div class="institution">
+                        <img src="HMS.png" alt="Harvard Medical School" width="447" height="113">
+                        <span>2025 – present</span>
                     </div>
-                    <span>2025 – present</span>
+                    <h4>PhD candidate in Biomedical Informatics</h4>
+                    <p>Bioinformatics &amp; Integrative Genomics (BIG) Program</p>
+                    <p>Advised by Faisal Mahmood. I advanced to candidacy in November 2026.</p>
                 </article>
                 <article>
-                    <div>
-                        <h4>University of Pennsylvania</h4>
-                        <p>B.S. in Statistics, The Wharton School</p>
-                        <p>B.A. in Mathematics and Computational Biology, College of Arts and Sciences</p>
-                        <p>Minors in Computer Science and Data Science</p>
-                        <p><em>Summa cum laude</em> · Beta Gamma Sigma</p>
+                    <div class="institution">
+                        <img src="Penn.png" alt="University of Pennsylvania" width="392" height="128">
+                        <span>2021 – 2025</span>
                     </div>
-                    <span>2021 – 2025</span>
+                    <h4>Statistics, Mathematics and Computational Biology</h4>
+                    <p>B.S. in Statistics, The Wharton School<br>B.A. in Mathematics and Computational Biology, College of Arts and Sciences</p>
+                    <p>Minors in Computer Science and Data Science</p>
+                    <p><em>Summa cum laude</em> · Beta Gamma Sigma</p>
                 </article>
             </div>
         </section>
         <section class="resume" id="professional">
             <h3>Industry</h3>
-            <div>
+            <div class="roles">
                 <article>
-                    <div>
-                        <h4>OpenAI</h4>
-                        <p>Machine Learning Fellow · Remote</p>
-                        <p>I develop evaluation rubrics and assess models to help researchers reproduce machine learning results.</p>
+                    <div class="institution">
+                        <img src="OpenAI-Logo-2022.png" alt="OpenAI" width="400" height="225">
+                        <span>Aug 2025 – present</span>
                     </div>
-                    <span>Aug 2025 – present</span>
+                    <h4>Machine Learning Fellow</h4>
+                    <p>I develop evaluation rubrics and assess models to help researchers reproduce machine learning results.</p>
+                    <p class="place">Remote</p>
                 </article>
                 <article>
-                    <div>
-                        <h4>Pathcision Medicine</h4>
-                        <p>AI Fellow</p>
-                        <p>I built models for protein binder design and binding affinity prediction.</p>
+                    <div class="institution">
+                        <strong>Pathcision Medicine</strong>
+                        <span>Nov 2025 – May 2026</span>
                     </div>
-                    <span>Nov 2025 – May 2026</span>
+                    <h4>AI Fellow</h4>
+                    <p>I built models for protein binder design and binding affinity prediction.</p>
                 </article>
                 <article>
-                    <div>
-                        <h4>LiquidMetal Ventures</h4>
-                        <p>Summer VC Fellow, Life Science · Boston, MA</p>
-                        <p>I evaluated AI drug discovery startups and organized discussions with biotech experts in Boston and Cambridge.</p>
+                    <div class="institution">
+                        <img src="liquidmetal_ventures__logo.jpeg" alt="LiquidMetal Ventures" width="200" height="200">
+                        <span>Jun 2025 – Aug 2025</span>
                     </div>
-                    <span>Jun 2025 – Aug 2025</span>
+                    <h4>Summer VC Fellow, Life Science</h4>
+                    <p>I evaluated AI drug discovery startups and organized discussions with biotech experts in Boston and Cambridge.</p>
+                    <p class="place">Boston, MA</p>
                 </article>
             </div>
         </section>
         <section class="resume" id="teaching">
             <h3>Teaching</h3>
-            <div>
-                <p>Department of Statistics, The Wharton School, University of Pennsylvania</p>
+            <div class="roles">
                 <article>
-                    <div><h4>Statistical Inference</h4><p>Teaching Assistant</p></div>
-                    <span>Jan 2024 – May 2025</span>
+                    <div class="institution">
+                        <img src="wharton.png" alt="The Wharton School, University of Pennsylvania" width="447" height="113">
+                        <span>Jan 2024 – May 2025</span>
+                    </div>
+                    <h4>Statistical Inference</h4>
+                    <p>Teaching Assistant</p>
+                    <p class="place">Department of Statistics</p>
                 </article>
                 <article>
-                    <div><h4>Bayesian Statistics</h4><p>Head Teaching Assistant</p></div>
-                    <span>Jan 2024 – May 2024</span>
+                    <div class="institution">
+                        <img src="wharton.png" alt="The Wharton School, University of Pennsylvania" width="447" height="113">
+                        <span>Jan 2024 – May 2024</span>
+                    </div>
+                    <h4>Bayesian Statistics</h4>
+                    <p>Head Teaching Assistant</p>
+                    <p class="place">Department of Statistics</p>
                 </article>
             </div>
         </section>

@@ -4,14 +4,25 @@
     'use strict';
 
     const stages = [
-        { name: 'Molecule', roll: -.94, pitch: 0, yaw: 0, sway: 0, zoom: .97 },
-        { name: 'Cell', roll: -.12, pitch: .50, yaw: -.62, sway: .51, zoom: 1.04 },
-        { name: 'Tissue', roll: -.35, pitch: -.65, yaw: .1, sway: .24, zoom: 1.16 },
-        { name: 'Patient', roll: 0, pitch: .06, yaw: -.12, sway: .91, zoom: .98 }
+        { name: 'Molecule', phrase: 'world models of molecules', roll: -.94, pitch: 0, yaw: 0, sway: 0, zoom: .97 },
+        { name: 'Cell', phrase: 'world models of the cell', roll: -.12, pitch: .50, yaw: -.62, sway: .51, zoom: 1.04 },
+        { name: 'Tissue', phrase: 'world models of tissue', roll: -.35, pitch: -.65, yaw: .1, sway: .24, zoom: 1.16 },
+        { name: 'Patient', phrase: 'world models of the patient', roll: 0, pitch: .06, yaw: -.12, sway: .91, zoom: .98 }
     ];
     const N = 24000;
     const HOLD = 2.6, MORPH = 1.4;
     const LOOP = (HOLD + MORPH) * stages.length;
+
+    // Use the model clock so rapid clicks, dragging and hidden tabs never
+    // leave a second typing timer running against the selected scale.
+    function typedPhrase(before, target, seconds) {
+        let same = 0;
+        while (same < before.length && before[same] === target[same]) same++;
+        const erased = Math.floor(seconds / .03);
+        if (erased < before.length - same) return before.slice(0, before.length - erased);
+        const typing = seconds - (before.length - same) * .03;
+        return target.slice(0, same + Math.max(0, Math.floor(typing / .058)));
+    }
 
     function mulberry32(a) {
         return function () {
@@ -417,7 +428,7 @@
             const c = lerp((a >> shift) & 255, (b >> shift) & 255, t) * light;
             return lerp(c, 251, fog);
         }
-        return (from, to, time, progress, yaw, pitch) => {
+        return (from, to, time, progress, yaw, pitch, scatter = 0) => {
             const {width, height} = ctx.canvas;
             if (surface?.width !== width || surface.height !== height) {
                 surface = ctx.createImageData(width, height);
@@ -435,15 +446,16 @@
                 const phase = Math.min(1, Math.max(0, 1.32 * progress - .32 * seeds[i]));
                 const t = phase * phase * (3 - 2 * phase);
                 const arc = (t === 1 || t === 0) ? 0 : Math.sin(Math.PI * t);
-                const angle = (seeds[i] - .5) * arc * 1.65, c = Math.cos(angle), s = Math.sin(angle);
+                const angle = (seeds[i] - .5) * (arc * 1.65 + scatter * 2.8);
+                const c = Math.cos(angle), s = Math.sin(angle);
                 const ax=a[k], ay=a[k+1], az=a[k+2], bx=b[k], by=b[k+1], bz=b[k+2];
                 const x = lerp((ax*A[0]+ay*A[1]+az*A[2])*zoomA, (bx*B[0]+by*B[1]+bz*B[2])*zoomB, t);
                 const y = lerp((ax*A[3]+ay*A[4]+az*A[5])*zoomA, (bx*B[3]+by*B[4]+bz*B[5])*zoomB, t);
                 const z = lerp((ax*A[6]+ay*A[7]+az*A[8])*zoomA, (bx*B[6]+by*B[7]+bz*B[8])*zoomB, t) + arc * .27 * drift[i];
                 const scale = width / 3.44 / (1 - .09*z);
-                const px = width/2 + (x*c - y*s)*scale;
-                const py = height/2 - (x*s + y*c)*scale;
-                const d = scale * lerp(a[k+3]*zoomA, b[k+3]*zoomB, t) * (1 - arc * .18);
+                const px = width/2 + (x*c - y*s + scatter * (seeds[i] - .5) * 3.6)*scale;
+                const py = height/2 - (x*s + y*c + scatter * drift[i]) * scale;
+                const d = scale * lerp(a[k+3]*zoomA, b[k+3]*zoomB, t) * (1 - arc * .18) * (1 - .8 * scatter);
                 if (d <= .12 || px < 0 || py < 0 || px >= width || py >= height) continue;
                 const normalA = ca[k]*A[6]+ca[k+1]*A[7]+ca[k+2]*A[8];
                 const normalB = cb[k]*B[6]+cb[k+1]*B[7]+cb[k+2]*B[8];
@@ -500,7 +512,7 @@
             layout(location=3) in vec4 auxB;
             uniform mat3 rotA, rotB;
             uniform vec2 size, zoom;
-            uniform float blend;
+            uniform float blend, scatter;
             out vec3 color;
             out float diameter;
             vec3 unpackColor(float packedColor) {
@@ -512,14 +524,16 @@
                 float t = smoothstep(0., 1., blend * 1.32 - .32 * seed);
                 vec3 p = mix((posA.xyz * rotA) * zoom.x, (posB.xyz * rotB) * zoom.y, t);
                 float arc = sin(t * 3.14159265);
-                float angle = (seed - .5) * arc * 1.65;
+                float angle = (seed - .5) * (arc * 1.65 + scatter * 2.8);
                 p.xy = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * p.xy;
-                p.z += arc * .27 * sin(float(gl_VertexID) * 31.);
+                float drift = sin(float(gl_VertexID) * 31.);
+                p.xy += scatter * vec2((seed - .5) * 3.6, drift);
+                p.z += arc * .27 * drift;
                 float depth = mix((auxA.xyz * rotA).z, (auxB.xyz * rotB).z, t);
                 color = mix(unpackColor(auxA.w), unpackColor(auxB.w), t) * (.81 + .23 * depth);
                 color = mix(color, vec3(.975,.99,1.), clamp(-.51 * p.z, 0., .45));
                 float scale = size.x / 3.44 / (1. - .09 * p.z);
-                diameter = scale * mix(posA.w * zoom.x, posB.w * zoom.y, t) * (1. - arc * .18);
+                diameter = scale * mix(posA.w * zoom.x, posB.w * zoom.y, t) * (1. - arc * .18) * (1. - .8 * scatter);
                 gl_PointSize = max(1., diameter);
                 gl_Position = vec4(p.xy * scale * 2. / size, -p.z * .35, 1.);
             }`);
@@ -541,7 +555,7 @@
         gl.useProgram(program);
         const loc = name => gl.getUniformLocation(program, name);
         const rotA = loc('rotA'), rotB = loc('rotB'), size = loc('size');
-        const zoom = loc('zoom'), blend = loc('blend');
+        const zoom = loc('zoom'), blend = loc('blend'), spread = loc('scatter');
         const buffers = [];
         function bind(i, offset) {
             if (!buffers[i]) {
@@ -562,7 +576,7 @@
         gl.enable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        return (from, to, t, progress, yaw, pitch) => {
+        return (from, to, t, progress, yaw, pitch, scatter = 0) => {
             bind(from, 0);
             bind(to, 2);
             gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
@@ -571,6 +585,7 @@
             gl.uniformMatrix3fv(rotB, false, pose(to, t, yaw, pitch));
             gl.uniform2f(zoom, stages[from].zoom, stages[to].zoom);
             gl.uniform1f(blend, progress);
+            gl.uniform1f(spread, scatter);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.drawArrays(gl.POINTS, 0, N);
         };
@@ -581,18 +596,39 @@
     const plot = figure.querySelector('.plot');
     const controls = [...figure.querySelectorAll('[data-scale]')];
     const play = document.getElementById('play');
+    const cycle = document.getElementById('cycle');
     const ring = play.querySelector('circle');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let render, software = false, frameId = 0, visible = true;
     let from = 0, active = 0, time = 0, progress = 1, elapsed = 0, last = null;
     let playing = !reduced.matches, drag = null, yaw = 0, pitch = 0;
+    let scatter = 0, spreadTarget = 0;
+    let lookX = 0, lookY = 0, targetX = 0, targetY = 0;
+    let previousText = '', typeStart = .2;
 
+    function updatePhrase() {
+        const target = stages[active].phrase;
+        const value = typeStart === null ? target
+            : typedPhrase(previousText, target, Math.max(0, time - typeStart));
+        if (cycle.textContent !== value) cycle.textContent = value;
+        if (value === target) typeStart = null;
+    }
+
+    // Scatter as the plot itself passes behind the header. On a phone the
+    // introduction scrolls away first, so the model stays intact in view.
+    function updateSpread() {
+        const rect = plot.getBoundingClientRect();
+        spreadTarget = !rect.height || reduced.matches ? 0
+            : Math.min(1, Math.max(0, (54 - rect.top) / (rect.height * .75)));
+    }
     function draw() {
-        render(from, active, time, progress, yaw, pitch);
+        render(from, active, time, progress, yaw + lookX, pitch + lookY, scatter);
+        updatePhrase();
         const fraction = progress < 1 ? progress : elapsed / HOLD;
         ring.style.strokeDashoffset = String(1 - fraction);
     }
     function resize() {
+        updateSpread();
         const w = Math.round(Math.min(software ? 880 : 1440, plot.clientWidth * 2));
         if (!w || (canvas.width === w && figure.classList.contains('ready'))) return;
         canvas.width = w;
@@ -611,6 +647,9 @@
         if (last !== null && dt < (software ? .031 : .015)) { wake(); return; }
         last = now;
         time += dt;
+        scatter += (spreadTarget - scatter) * Math.min(1, dt * 9);
+        lookX += (targetX - lookX) * Math.min(1, dt * 5);
+        lookY += (targetY - lookY) * Math.min(1, dt * 5);
         if (progress < 1) {
             const next = progress + dt / MORPH;
             progress = Math.min(1, next);
@@ -632,6 +671,15 @@
     function setPlaying(value) {
         playing = value;
         last = null;
+        if (!playing) {
+            typeStart = null;
+            if (scatter) {
+                scatter = 0;
+                draw();
+            }
+        }
+        cycle.classList.toggle('typing', playing);
+        updatePhrase();
         play.setAttribute('aria-label', value ? 'Pause animation' : 'Play animation');
         play.dataset.playing = String(value);
         wake();
@@ -644,6 +692,8 @@
         // A paused diagram stays paused during inspection. Manual selection
         // during playback keeps the automatic sequence running.
         from = playing && i !== active ? active : i;
+        previousText = cycle.textContent;
+        typeStart = playing ? time : null;
         active = i;
         progress = from === active ? 1 : 0;
         elapsed = yaw = pitch = 0;
@@ -682,7 +732,9 @@
     controls.forEach((button, i) => button.addEventListener('click', () => select(i)));
     play.addEventListener('click', () => setPlaying(!playing));
     reduced.addEventListener('change', e => {
+        updateSpread();
         if (!e.matches) return;
+        targetX = targetY = 0;
         setPlaying(false);
         select(active);
     });
@@ -699,7 +751,13 @@
         plot.setPointerCapture(e.pointerId);
         drag = {x:e.clientX, y:e.clientY, yaw, pitch, moved:false};
     });
+    plot.addEventListener('pointerleave', () => { targetX = targetY = 0; });
     plot.addEventListener('pointermove', e => {
+        if (!drag && e.pointerType === 'mouse' && playing && !reduced.matches) {
+            const rect = plot.getBoundingClientRect();
+            targetX = (e.clientX - rect.left - rect.width / 2) * .0009;
+            targetY = (e.clientY - rect.top - rect.height / 2) * .0007;
+        }
         if (!drag || !e.isPrimary) return;
         const x = e.clientX - drag.x, y = e.clientY - drag.y;
         if (Math.abs(x) + Math.abs(y) < 5 && !drag.moved) return;
@@ -728,6 +786,7 @@
         }
     });
 
+    cycle.classList.add('interactive');
     figure.querySelector('figcaption').hidden = false;
     play.hidden = false;
     setPlaying(playing);
@@ -736,12 +795,14 @@
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(plot);
     else window.addEventListener('resize', resize);
     if ('IntersectionObserver' in window) {
+        // On narrow screens the typewriter can be visible above the model.
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
             last = null;
             wake();
-        }).observe(figure);
+        }).observe(figure.closest('.hero-layout'));
     }
+    window.addEventListener('scroll', updateSpread, {passive:true});
     document.addEventListener('visibilitychange', () => { last = null; wake(); });
     wake();
 })();

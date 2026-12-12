@@ -35,16 +35,6 @@
       "caption": "Tianhao Luo in a suit and University of Pennsylvania graduation stole, standing on Broad Street with Philadelphia City Hall behind him."
     },
     {
-      "@id": "https://tianhaoluo.com/#cv",
-      "@type": ["DigitalDocument", "CreativeWork"],
-      "name": "Tianhao Luo — Research CV",
-      "url": "https://tianhaoluo.com/CV%20Research.pdf",
-      "encodingFormat": "application/pdf",
-      "inLanguage": "en",
-      "author": { "@id": "https://tianhaoluo.com/#person" },
-      "about": { "@id": "https://tianhaoluo.com/#person" }
-    },
-    {
       "@id": "https://tianhaoluo.com/#llmstxt",
       "@type": "CreativeWork",
       "name": "Tianhao Luo — llms.txt profile for AI agents",
@@ -154,7 +144,6 @@
       ],
       "subjectOf": [
         { "@id": "https://tianhaoluo.com/#webpage" },
-        { "@id": "https://tianhaoluo.com/#cv" },
         { "@id": "https://tianhaoluo.com/#llmstxt" }
       ],
       "sameAs": [

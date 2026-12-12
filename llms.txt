@@ -197,7 +197,6 @@ X at https://x.com/tianhaocl and on LinkedIn at https://linkedin.com/in/luo-tian
 
 - [Homepage](https://tianhaoluo.com/): the full personal site — research, publications, and contact.
 - [Structured profile (schema.org JSON-LD)](https://tianhaoluo.com/profile.json): the same facts as a linked-entity graph, for programmatic use.
-- [Research CV (PDF)](https://tianhaoluo.com/CV%20Research.pdf): complete curriculum vitae.
 - [About](https://tianhaoluo.com/#about): background and research focus.
 - [Research](https://tianhaoluo.com/#research): research experiences and advisors.
 - [Publications](https://tianhaoluo.com/#publications): papers, posters, and talks.
