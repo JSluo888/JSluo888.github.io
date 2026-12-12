@@ -834,6 +834,12 @@
             <figure class="model" id="model" aria-label="Interactive illustration of biological scales">
                 <div class="plot">
                     <canvas width="1200" height="900" aria-label="Molecule particle model"></canvas>
+                    <noscript>
+                        <video class="film" autoplay muted loop playsinline controls preload="none"
+                               aria-label="DNA, cell, tissue and patient particle animation">
+                            <source src="scales.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+                        </video>
+                    </noscript>
                     <img class="fallback" src="helix.webp" width="960" height="720" fetchpriority="low" alt="DNA double helix made of blue particles">
                 </div>
                 <figcaption hidden>
@@ -844,6 +850,7 @@
                         <button type="button" data-scale="3" aria-pressed="false"><svg aria-hidden="true"><use href="#patient"/></svg>Patient</button>
                     </div>
                     <button id="play" type="button" aria-label="Pause animation" data-playing="true" hidden>
+                        <svg class="timer" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.8" pathLength="1"/></svg>
                         <svg aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M8 5v14M16 5v14"/><path class="start" d="M7 4v16l13-8Z"/></svg>
                     </button>
                 </figcaption>

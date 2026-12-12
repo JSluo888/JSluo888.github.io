@@ -1,15 +1,17 @@
 // Geometry adapted from the original tianhaoluo.com multiscale visualization.
-// The same points drive the animated view and the still canvas renderer.
+// The same points drive the animated view and the software canvas renderer.
 (() => {
     'use strict';
 
     const stages = [
-        { name: 'Molecule', roll: -.94, pitch: 0, yaw: 0, sway: .26, zoom: 1 },
-        { name: 'Cell', roll: -.12, pitch: .50, yaw: -.62, sway: .22, zoom: 1.04 },
+        { name: 'Molecule', roll: -.94, pitch: 0, yaw: 0, sway: 0, zoom: .97 },
+        { name: 'Cell', roll: -.12, pitch: .50, yaw: -.62, sway: .51, zoom: 1.04 },
         { name: 'Tissue', roll: -.35, pitch: -.65, yaw: .1, sway: .24, zoom: 1.16 },
-        { name: 'Patient', roll: 0, pitch: .06, yaw: -.12, sway: .44, zoom: .98 }
+        { name: 'Patient', roll: 0, pitch: .06, yaw: -.12, sway: .91, zoom: .98 }
     ];
     const N = 24000;
+    const HOLD = 2.6, MORPH = 1.4;
+    const LOOP = (HOLD + MORPH) * stages.length;
 
     function mulberry32(a) {
         return function () {
@@ -389,8 +391,13 @@
     const rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
     function pose(i, t, yaw = 0, pitch = 0) {
         const s = stages[i];
-        const angle = s.yaw + s.sway * Math.sin(t * .52) + yaw;
-        return mul(rz(s.roll), mul(rx(s.pitch + pitch), ry(angle)));
+        // Two full turns of the helix per cycle. Roll the tissue section
+        // about its own normal and rock the cell to reveal its interior.
+        const phase = 2 * Math.PI * t / LOOP;
+        const angle = s.yaw + yaw + (i === 0 ? 2*phase : s.sway * Math.sin(3*phase));
+        const tilt = s.pitch + pitch + (i === 1 || i === 2 ? .19 * Math.sin(2*phase) : 0);
+        const rotation = mul(rz(s.roll), mul(rx(tilt), ry(angle)));
+        return i === 2 ? mul(rotation, rz(phase)) : rotation;
     }
 
     const generators = [genMolecule, genCell, genTissue, genPatient];
@@ -399,38 +406,76 @@
         return clouds[i] ||= generators[i]();
     }
 
-    // Render the same geometry without a WebGL context.
-    function drawStill(ctx, i, yaw = 0, pitch = 0) {
-        const {width, height} = ctx.canvas;
-        const {pos, aux} = points(i);
-        const scale = width / 3.44 * stages[i].zoom;
-        const m = pose(i, 0, yaw, pitch);
-        const z = new Float32Array(N);
-        const order = [];
-        for (let k = 0; k < pos.length; k += 4) {
-            if (pos[k+3] <= 0) continue;
-            z[k/4] = pos[k]*m[6] + pos[k+1]*m[7] + pos[k+2]*m[8];
-            order.push(k);
+    // Same camera and point identities on both renderers. A reusable color
+    // buffer and depth test avoid thousands of canvas path calls per frame.
+    function makeCanvasRenderer(ctx) {
+        let surface, depth;
+        const seeds = Float32Array.from({length:N}, (_, i) => (i * .61803399) % 1);
+        const drift = Float32Array.from({length:N}, (_, i) => Math.sin(i * 31));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        function channel(a, b, shift, t, light, fog) {
+            const c = lerp((a >> shift) & 255, (b >> shift) & 255, t) * light;
+            return lerp(c, 251, fog);
         }
-        order.sort((a,b) => z[a/4] - z[b/4]);
-        ctx.clearRect(0, 0, width, height);
-        for (const k of order) {
-            const depth = z[k/4];
-            const s = scale / (1 - depth * .09);
-            const x = width/2 + (pos[k]*m[0] + pos[k+1]*m[1] + pos[k+2]*m[2])*s;
-            const y = height/2 - (pos[k]*m[3] + pos[k+1]*m[4] + pos[k+2]*m[5])*s;
-            const d = pos[k+3] * s;
-            const color = aux[k+3];
-            const nz = aux[k]*m[6]+aux[k+1]*m[7]+aux[k+2]*m[8];
-            const light = i === 0 ? 1 : .81 + .23*nz;
-            const channel = v => Math.min(255, Math.round((v & 255)*light));
-            ctx.fillStyle = 'rgb('+channel(color>>16)+','+channel(color>>8)+','+channel(color)+')';
-            ctx.globalAlpha = (i === 0 ? .82 : .94) * (1 - Math.min(.45, Math.max(0, -depth * .51)));
-            ctx.beginPath();
-            ctx.arc(x, y, d/2, 0, 2*Math.PI);
-            ctx.fill();
-        }
-        ctx.globalAlpha = 1;
+        return (from, to, time, progress, yaw, pitch) => {
+            const {width, height} = ctx.canvas;
+            if (surface?.width !== width || surface.height !== height) {
+                surface = ctx.createImageData(width, height);
+                depth = new Float32Array(width * height);
+            }
+            const pixels = surface.data;
+            pixels.fill(0);
+            depth.fill(-Infinity);
+            const {pos:a, aux:ca} = points(from);
+            const {pos:b, aux:cb} = points(to);
+            const A = pose(from, time, yaw, pitch), B = pose(to, time, yaw, pitch);
+            const zoomA = stages[from].zoom, zoomB = stages[to].zoom;
+            for (let i = 0; i < N; i++) {
+                const k = 4*i;
+                const phase = Math.min(1, Math.max(0, 1.32 * progress - .32 * seeds[i]));
+                const t = phase * phase * (3 - 2 * phase);
+                const arc = (t === 1 || t === 0) ? 0 : Math.sin(Math.PI * t);
+                const angle = (seeds[i] - .5) * arc * 1.65, c = Math.cos(angle), s = Math.sin(angle);
+                const ax=a[k], ay=a[k+1], az=a[k+2], bx=b[k], by=b[k+1], bz=b[k+2];
+                const x = lerp((ax*A[0]+ay*A[1]+az*A[2])*zoomA, (bx*B[0]+by*B[1]+bz*B[2])*zoomB, t);
+                const y = lerp((ax*A[3]+ay*A[4]+az*A[5])*zoomA, (bx*B[3]+by*B[4]+bz*B[5])*zoomB, t);
+                const z = lerp((ax*A[6]+ay*A[7]+az*A[8])*zoomA, (bx*B[6]+by*B[7]+bz*B[8])*zoomB, t) + arc * .27 * drift[i];
+                const scale = width / 3.44 / (1 - .09*z);
+                const px = width/2 + (x*c - y*s)*scale;
+                const py = height/2 - (x*s + y*c)*scale;
+                const d = scale * lerp(a[k+3]*zoomA, b[k+3]*zoomB, t) * (1 - arc * .18);
+                if (d <= .12 || px < 0 || py < 0 || px >= width || py >= height) continue;
+                const normalA = ca[k]*A[6]+ca[k+1]*A[7]+ca[k+2]*A[8];
+                const normalB = cb[k]*B[6]+cb[k+1]*B[7]+cb[k+2]*B[8];
+                const light = .81 + .23 * lerp(normalA, normalB, t);
+                const fog = Math.min(.45, Math.max(0, -.51 * z));
+                const r = channel(ca[k+3],cb[k+3],16,t,light,fog);
+                const g = channel(ca[k+3],cb[k+3],8,t,light,fog);
+                const bColor = channel(ca[k+3],cb[k+3],0,t,light,fog);
+                const rim = d*.5 + .5;
+                const xMax = Math.min(width-1, Math.floor(px + d*.5));
+                const yMax = Math.min(height-1, Math.floor(py + d*.5));
+                for (let v = Math.max(0, Math.floor(py - d*.5)); v <= yMax; v++) {
+                    const dy = v+.5-py;
+                    for (let u = Math.max(0, Math.floor(px - d*.5)); u <= xMax; u++) {
+                        const n = v*width + u;
+                        if (depth[n] >= z) continue;
+                        const dx = u+.5-px;
+                        const alpha = Math.min(1, rim - Math.sqrt(dx*dx + dy*dy)) * Math.min(d, 1);
+                        if (alpha < .025) continue;
+                        const offset = n*4;
+                        const total = alpha + pixels[offset+3] / 255 * (1 - alpha);
+                        const weight = alpha / total;
+                        pixels[offset] = lerp(pixels[offset], r, weight);
+                        pixels[offset+1] = lerp(pixels[offset+1], g, weight);
+                        pixels[offset+2] = lerp(pixels[offset+2], bColor, weight);
+                        pixels[offset+3] = total * 255;
+                        depth[n] = z;
+                    }
+                }
+            }
+            ctx.putImageData(surface, 0, 0);
+        };
     }
 
     // GPU rendering is confined to the figure. Each buffer holds one model.
@@ -467,14 +512,14 @@
                 float t = smoothstep(0., 1., blend * 1.32 - .32 * seed);
                 vec3 p = mix((posA.xyz * rotA) * zoom.x, (posB.xyz * rotB) * zoom.y, t);
                 float arc = sin(t * 3.14159265);
-                float angle = (seed - .5) * arc;
+                float angle = (seed - .5) * arc * 1.65;
                 p.xy = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * p.xy;
                 p.z += arc * .27 * sin(float(gl_VertexID) * 31.);
                 float depth = mix((auxA.xyz * rotA).z, (auxB.xyz * rotB).z, t);
                 color = mix(unpackColor(auxA.w), unpackColor(auxB.w), t) * (.81 + .23 * depth);
                 color = mix(color, vec3(.975,.99,1.), clamp(-.51 * p.z, 0., .45));
                 float scale = size.x / 3.44 / (1. - .09 * p.z);
-                diameter = scale * mix(posA.w * zoom.x, posB.w * zoom.y, t) * (1. - arc * .2);
+                diameter = scale * mix(posA.w * zoom.x, posB.w * zoom.y, t) * (1. - arc * .18);
                 gl_PointSize = max(1., diameter);
                 gl_Position = vec4(p.xy * scale * 2. / size, -p.z * .35, 1.);
             }`);
@@ -536,81 +581,91 @@
     const plot = figure.querySelector('.plot');
     const controls = [...figure.querySelectorAll('[data-scale]')];
     const play = document.getElementById('play');
+    const ring = play.querySelector('circle');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let render, still, frameId = 0, visible = true;
-    let from = 0, active = 0, time = 0, progress = 1, elapsed = 0, last = 0;
+    let render, software = false, frameId = 0, visible = true;
+    let from = 0, active = 0, time = 0, progress = 1, elapsed = 0, last = null;
     let playing = !reduced.matches, drag = null, yaw = 0, pitch = 0;
-    const duration = [14, 7, 7, 7];
 
     function draw() {
-        if (render) render(from, active, time, progress, yaw, pitch);
-        else drawStill(still, active, yaw, pitch);
+        render(from, active, time, progress, yaw, pitch);
+        const fraction = progress < 1 ? progress : elapsed / HOLD;
+        ring.style.strokeDashoffset = String(1 - fraction);
     }
-
     function resize() {
-        const w = Math.round(plot.clientWidth * 2);
+        const w = Math.round(Math.min(software ? 880 : 1440, plot.clientWidth * 2));
         if (!w || (canvas.width === w && figure.classList.contains('ready'))) return;
         canvas.width = w;
-        canvas.height = Math.round(w * 3 / 4);
+        canvas.height = Math.round(w * .75);
         draw();
     }
-
-    // Stop drawing when the illustration is offscreen or motion is paused.
     function wake() {
-        if (render && visible && !frameId && (playing || progress < 1)) {
+        if (!frameId && playing && visible && !document.hidden && !drag) {
             frameId = requestAnimationFrame(frame);
         }
     }
     function frame(now) {
         frameId = 0;
-        if (!visible || !render) return;
-        const dt = Math.min(.055, (now - last) / 1000);
-        if (dt < 1/45) { wake(); return; }
+        if (!visible || !playing || document.hidden || drag) return;
+        const dt = last === null ? 0 : Math.min(.1, (now - last) / 1000);
+        if (last !== null && dt < (software ? .031 : .015)) { wake(); return; }
         last = now;
+        time += dt;
         if (progress < 1) {
-            progress = Math.min(1, progress + dt / 1.12);
-            if (progress === 1) from = active;
-        } else if (playing && !drag) {
-            time += dt;
+            const next = progress + dt / MORPH;
+            progress = Math.min(1, next);
+            if (next >= 1) {
+                from = active;
+                elapsed = (next - 1) * MORPH;
+            }
+        } else {
             elapsed += dt;
-            if (elapsed >= duration[active]) select((active + 1) % stages.length);
+            if (elapsed >= HOLD) {
+                const overflow = elapsed - HOLD;
+                select((active + 1) % stages.length);
+                progress = overflow / MORPH;
+            }
         }
         draw();
         wake();
     }
     function setPlaying(value) {
         playing = value;
+        last = null;
         play.setAttribute('aria-label', value ? 'Pause animation' : 'Play animation');
         play.dataset.playing = String(value);
-        if (!playing && progress < 1) {
-            from = active;
-            progress = 1;
-            draw();
-        }
         wake();
     }
     function select(i) {
-        if (i === active) return;
-        from = active;
+        if (i === active && progress === 1) {
+            elapsed = 0;
+            return;
+        }
+        // A paused diagram stays paused during inspection. Manual selection
+        // during playback keeps the automatic sequence running.
+        from = playing && i !== active ? active : i;
         active = i;
-        progress = render && !reduced.matches ? 0 : 1;
+        progress = from === active ? 1 : 0;
         elapsed = yaw = pitch = 0;
         controls.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
         canvas.setAttribute('aria-label', stages[i].name + ' particle model');
-        if (progress === 1) draw();
+        if (!playing) draw();
         wake();
     }
 
     function fallback() {
-        // A GL canvas cannot also have a 2D context.
+        // A canvas can have only one context type. Replace it without losing
+        // the current stage, camera, playback state or animation clock.
         const replacement = canvas.cloneNode(false);
         canvas.replaceWith(replacement);
         canvas = replacement;
-        render = null;
-        still = canvas.getContext('2d');
-        play.hidden = true;
-        playing = false;
-        if (figure.classList.contains('ready')) draw();
+        software = true;
+        render = makeCanvasRenderer(canvas.getContext('2d'));
+        if (figure.classList.contains('ready')) {
+            resize();
+            draw();
+            wake();
+        }
     }
     try {
         const gl = canvas.getContext('webgl2', {antialias: false, alpha: true});
@@ -620,16 +675,17 @@
             canvas.addEventListener('webglcontextlost', fallback, {once:true});
         }
     } catch (error) {
-        console.warn('Using still models', error);
+        console.warn('Switching to canvas rendering', error);
         fallback();
     }
 
-    controls.forEach((button, i) => button.addEventListener('click', () => {
-        setPlaying(false);
-        select(i);
-    }));
+    controls.forEach((button, i) => button.addEventListener('click', () => select(i)));
     play.addEventListener('click', () => setPlaying(!playing));
-    reduced.addEventListener('change', e => { if (e.matches) setPlaying(false); });
+    reduced.addEventListener('change', e => {
+        if (!e.matches) return;
+        setPlaying(false);
+        select(active);
+    });
     plot.tabIndex = 0;
     plot.setAttribute('role', 'button');
     plot.setAttribute('aria-label', 'Next biological scale. Use left and right keys to rotate.');
@@ -650,15 +706,17 @@
         drag.moved = true;
         yaw = drag.yaw + x * .012;
         pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + y * .009));
-        if (render) draw();
+        draw();
     });
     plot.addEventListener('pointerup', e => {
         if (!drag || !e.isPrimary) return;
         if (!drag.moved) select((active + 1) % stages.length);
         else draw();
         drag = null;
+        last = null;
+        wake();
     });
-    plot.addEventListener('lostpointercapture', () => { drag = null; });
+    plot.addEventListener('lostpointercapture', () => { drag = null; last = null; wake(); });
     plot.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -671,14 +729,19 @@
     });
 
     figure.querySelector('figcaption').hidden = false;
-    if (render) play.hidden = false;
+    play.hidden = false;
     setPlaying(playing);
     resize();
     figure.classList.add('ready');
-    new ResizeObserver(resize).observe(plot);
-    new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) { last = performance.now(); wake(); }
-    }).observe(figure);
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(plot);
+    else window.addEventListener('resize', resize);
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            last = null;
+            wake();
+        }).observe(figure);
+    }
+    document.addEventListener('visibilitychange', () => { last = null; wake(); });
     wake();
 })();

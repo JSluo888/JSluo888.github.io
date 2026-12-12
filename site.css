@@ -151,7 +151,14 @@ h1 em { letter-spacing: -.055em; }
 .fallback {
     position: absolute; inset: 0;
 }
-.ready .fallback { display: none; }
+.ready .fallback, .plot .film { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .plot:has(.film) .fallback { display: none; }
+    .plot .film {
+        display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+        mix-blend-mode: multiply;
+    }
+}
 .model figcaption, .scale-controls, .model button {
     position: relative; display: flex; align-items: center; justify-content: center;
 }
@@ -167,6 +174,12 @@ h1 em { letter-spacing: -.055em; }
 #play { min-height: 0; width: 2.13rem; height: 2.13rem; padding: 0; border: 1px solid #c4d0e1; }
 #play svg { width: 1rem; height: 1rem; stroke-width: 3; }
 #play:hover { border-color: currentColor; }
+#play .timer {
+    position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
+    transform: rotate(-90deg); pointer-events: none; color: var(--blue);
+    stroke-width: 1.9; stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+#play[data-playing="false"] .timer { visibility: hidden; }
 .start { fill: currentColor; stroke: none; }
 [data-playing="true"] .start, [data-playing="false"] .pause { display: none; }
 
@@ -409,6 +422,28 @@ footer { padding-block: 2rem; justify-content: space-between; color: var(--muted
 }
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
+    /* Motion is progressive. All content is visible without scripting. */
+    .intro > * { animation: enter .68s cubic-bezier(.18,.75,.25,1) backwards; }
+    .intro h1 { animation-delay: 65ms; }
+    .role { animation-delay: 130ms; }
+    .summary { animation-delay: 195ms; }
+    .actions { animation-delay: 260ms; }
+    .model figcaption { animation: enter .5s .23s ease-out backwards; }
+    .scale-controls button { transition: background-color .32s, color .32s; }
+    .scale-controls [aria-pressed="true"] svg { animation: focus-scale .42s ease-out; }
+    .tl-panel { animation: unfold .32s ease-out; }
+    .social a { transition: color .2s, transform .2s; }
+    .social a:hover { transform: translateY(-3px); }
+    @keyframes enter {
+        from { opacity: .08; transform: translateY(18px); }
+    }
+    @keyframes focus-scale {
+        0% { transform: scale(.75); }
+        55% { transform: scale(1.12); }
+    }
+    @keyframes unfold {
+        from { opacity: .2; transform: translateY(-6px); }
+    }
     .portrait img { animation: show-photo .35s ease-out; }
     @keyframes show-photo { from { opacity: .45; } }
 }

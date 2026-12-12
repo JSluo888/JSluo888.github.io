@@ -19,6 +19,6 @@ Add news in reverse chronological order to `.news`, including a machine-readable
 
 ## Interactive figure
 
-The four scales share 24,000 points. Their geometry is generated on demand. Edit the stage poses at the beginning of `scales.js`, the palette in `C`, or the functions that generate each model. The controls let readers choose a scale and pause playback. Click the figure to advance, drag to turn, or focus it and use the keyboard. Drawing pauses outside the viewport. Reduced motion starts with playback off. The 2D canvas fallback supports all four scales without WebGL2.
+The four scales share 24,000 points. Their geometry is generated on demand. Edit the stage poses at the beginning of `scales.js`, the palette in `C`, or the functions that generate each model. The controls let readers choose a scale and pause playback. Click the figure to advance, drag to turn, or focus it and use the keyboard. Drawing pauses outside the viewport. Reduced motion starts with playback off. Without WebGL2, a 2D software renderer animates the same 3D geometry. Selecting a scale keeps playback running unless the reader pauses. Each stage rotates for 2.6 seconds and then morphs for 1.4 seconds. For visitors without JavaScript, `scales.mp4` provides a muted loop with native controls. It is skipped under reduced motion.
 
 Before publishing, check narrow and wide layouts, keyboard navigation and the mobile menu, all four scales, project filtering and deep links, and the PDF. Keep the domain in `CNAME` unchanged. Pushing to main updates the public site.

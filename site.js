@@ -167,3 +167,21 @@
         if (location.hash.startsWith('#research?')) section.scrollIntoView({behavior:'instant'});
     }, {once:true});
 })();
+
+// Let each section settle into place once. Skip deep links and keyboard focus.
+(function reveal() {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    const observer = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            if (reduced.matches || target.matches(':focus-within, :target') ||
+                target.getBoundingClientRect().top < innerHeight * .5) continue;
+            target.animate([{opacity:.35, transform:'translateY(16px)'}, {opacity:1, transform:'none'}],
+                {duration:530, easing:'cubic-bezier(.2,.72,.23,1)'});
+        }
+    });
+    document.querySelectorAll('#about, #news, #research > .wrap, #publications, .resume, .connect')
+        .forEach(el => observer.observe(el));
+})();
